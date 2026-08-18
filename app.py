@@ -131,9 +131,30 @@ def run_career_agent(payload: CareerAgentInput) -> dict:
 career_chain = RunnableLambda(run_career_agent)
 
 # --- 4. FastAPI app ---
+# --- 4. FastAPI app ---
 app = FastAPI(title="Placement-Ready AI Career Agent")
 
-add_routes(app, career_chain, path="/career-agent", playground_type="default")
+
+@app.get("/")
+def home():
+    return {
+        "message": "Placement-Ready AI Career Agent is running!",
+        "playground": "/career-agent/playground/",
+        "docs": "/docs"
+    }
+
+
+@app.get("/health")
+def health():
+    return {"status": "healthy"}
+
+
+add_routes(
+    app,
+    career_chain,
+    path="/career-agent",
+    playground_type="default"
+)
 
 if __name__ == "__main__":
     import uvicorn
